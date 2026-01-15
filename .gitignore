@@ -14,3 +14,10 @@ chapter-one/
 object-detection/
 runs/
 
+# ignore node modules
+dashboard/guidelines/
+dashboard/node_modules/
+dashboard/package-lock.json
+dashboard/ATTRIBUTIONS.md
+dashboard/README.md
+
