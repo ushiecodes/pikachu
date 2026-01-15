@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
-import { JunctionGrid } from '@/app/components/JunctionGrid';
+import { VideoFeed } from '@/app/components/VideoFeed';
 import { LaneDetailPanel } from '@/app/components/LaneDetailPanel';
 import { EmergencyPanel } from '@/app/components/EmergencyPanel';
+import { BottomStatusBar } from '@/app/components/BottomStatusBar';
 import { StatusFooter } from '@/app/components/StatusFooter';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/app/components/ui/tabs';
 
@@ -22,6 +23,7 @@ type LaneData = {
 export default function App() {
   const [activeTab, setActiveTab] = useState('north');
   const [scenario, setScenario] = useState<'normal' | 'single-emergency' | 'all-lanes' | 'mixed'>('normal');
+  const [connectionStatus, setConnectionStatus] = useState<'connected' | 'disconnected' | 'unstable'>('connected');
 
   // Lane data state
   const [lanes, setLanes] = useState<Record<string, LaneData>>({
@@ -170,8 +172,14 @@ export default function App() {
         newLanes.north.status = 'green';
         newLanes.north.waitTime = 0;
         newLanes.south.status = 'red';
+        newLanes.south.hasEmergency = false;
+        newLanes.south.emergencyDetection = { ambulance: false, fireTruck: false, siren: false };
         newLanes.east.status = 'red';
+        newLanes.east.hasEmergency = false;
+        newLanes.east.emergencyDetection = { ambulance: false, fireTruck: false, siren: false };
         newLanes.west.status = 'red';
+        newLanes.west.hasEmergency = false;
+        newLanes.west.emergencyDetection = { ambulance: false, fireTruck: false, siren: false };
         break;
       
       case 'all-lanes':
@@ -269,27 +277,76 @@ export default function App() {
             >
               All Lanes Critical
             </button>
+            <div className="w-px bg-zinc-700 mx-2"></div>
+            <button
+              onClick={() => setConnectionStatus(connectionStatus === 'connected' ? 'disconnected' : connectionStatus === 'disconnected' ? 'unstable' : 'connected')}
+              className={`px-3 py-2 rounded text-sm font-mono transition-all ${
+                connectionStatus === 'connected'
+                  ? 'bg-green-500 text-white'
+                  : connectionStatus === 'unstable'
+                  ? 'bg-yellow-500 text-white'
+                  : 'bg-red-500 text-white'
+              }`}
+            >
+              API: {connectionStatus.toUpperCase()}
+            </button>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 p-6">
+      <main className="flex-1 p-6 overflow-auto">
         <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left/Center: Junction Grid */}
+          {/* Left/Center: Video Feeds Grid */}
           <div className="lg:col-span-2">
-            <JunctionGrid
-              lanes={{
-                north: lanes.north,
-                south: lanes.south,
-                east: lanes.east,
-                west: lanes.west
-              }}
-            />
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h2 className="text-2xl font-mono font-bold text-white">Live Camera Feeds</h2>
+                <div className="text-sm text-zinc-400 font-mono">4 cameras active</div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4 h-[calc(100vh-300px)]">
+                {/* North Feed */}
+                <VideoFeed
+                  label="Live Feed North"
+                  direction="north"
+                  status={lanes.north.status}
+                  hasEmergency={lanes.north.hasEmergency}
+                  isConnected={connectionStatus === 'connected'}
+                />
+
+                {/* East Feed */}
+                <VideoFeed
+                  label="Live Feed East"
+                  direction="east"
+                  status={lanes.east.status}
+                  hasEmergency={lanes.east.hasEmergency}
+                  isConnected={connectionStatus === 'connected'}
+                />
+
+                {/* South Feed */}
+                <VideoFeed
+                  label="Live Feed South"
+                  direction="south"
+                  status={lanes.south.status}
+                  hasEmergency={lanes.south.hasEmergency}
+                  isConnected={connectionStatus === 'connected'}
+                />
+
+                {/* West Feed */}
+                <VideoFeed
+                  label="Live Feed West"
+                  direction="west"
+                  status={lanes.west.status}
+                  hasEmergency={lanes.west.hasEmergency}
+                  isConnected={connectionStatus === 'connected'}
+                />
+              </div>
+            </div>
           </div>
 
           {/* Right: Tabs Panel */}
-          <div className="bg-zinc-900/50 border border-zinc-700 rounded-lg overflow-hidden">
+          <div className="bg-zinc-900/50 border border-zinc-700 rounded-lg overflow-hidden h-[calc(100vh-300px)]">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="h-full flex flex-col">
               <TabsList className="grid grid-cols-5 bg-zinc-900 border-b border-zinc-700 rounded-none">
                 <TabsTrigger value="north" className="data-[state=active]:bg-zinc-800">
@@ -335,7 +392,18 @@ export default function App() {
         </div>
       </main>
 
-      {/* Footer */}
+      {/* Bottom Status Bar */}
+      <BottomStatusBar
+        lanes={{
+          north: lanes.north,
+          south: lanes.south,
+          east: lanes.east,
+          west: lanes.west
+        }}
+        connectionStatus={connectionStatus}
+      />
+
+      {/* System Footer */}
       <StatusFooter status={systemStatus} />
     </div>
   );
