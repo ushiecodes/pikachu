@@ -61,7 +61,7 @@ class SirenDetector:
             veh_h = y2 - y1
             if veh_h < 10 or (x2-x1) < 10: continue
 
-            light_crop = frame[y1 : y1 + int(veh_h * 0.3), x1 : x2]
+            light_crop = frame[y1 : y1 + int(veh_h  0.3), x1 : x2]
             if light_crop.size == 0: continue
 
             # 3. Avg Brightness
