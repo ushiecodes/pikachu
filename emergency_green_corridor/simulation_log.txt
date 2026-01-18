@@ -1,0 +1,7 @@
+--- STARTING EV PREEMPTION SIMULATION LOG ---
+[12:27:04] Initializing TraCI...
+[12:27:04] EVENT: Emergency Vehicle 'ambulance_1' has entered the map at Step 1.
+[12:27:04]   ! Error checking Birla distance: Unknown edge cluster_2791844221_2791863377_3132758999_3132759000_#1more
+[12:27:05]   ! Error checking Birla distance: Unknown edge cluster_2791844221_2791863377_3132758999_3132759000_#1more
+[12:27:05]   ! Error checking Birla distance: Unknown edge cluster_2791844221_2791863377_3132758999_3132759000_#1more
+[12:27:05] Simulation ended. Closing TraCI.

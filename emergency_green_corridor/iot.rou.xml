@@ -1,0 +1,4 @@
+<routes>
+            <vType id="car" vClass="passenger" maxSpeed="10"/>
+            <vType id="emergency" vClass="emergency" maxSpeed="15" guiShape="emergency"/>
+        </routes>
